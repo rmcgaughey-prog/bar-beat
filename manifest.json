@@ -2,7 +2,7 @@
   "package_name": "Bar & Beat",
   "id": "com.rmcg.bar_beat",
   "title": "Bar & Beat",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Red LED bar and beat counter with a white-downbeat/red-beat visual metronome by R-McG.",
   "sdk_version": "3.1.1.44",
   "min_luna_version": "3.1.1",
@@ -16,5 +16,9 @@
   "width": 860,
   "height": 390,
   "manufacturer": "R-McG",
-  "icon": "icon.png"
+  "icon": "icon.png",
+  "categories": [
+    "Workflow",
+    "Recording"
+  ]
 }
