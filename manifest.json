@@ -2,8 +2,8 @@
   "package_name": "Bar & Beat",
   "id": "com.rmcg.bar_beat",
   "title": "Bar & Beat",
-  "version": "0.2.4",
-  "description": "Red LED bar and beat counter with a white-downbeat/red-beat visual metronome by R-McG.",
+  "version": "0.3.0",
+  "description": "See every bar and beat at a glance. A large floating counter with a visual metronome: white on the downbeat, red on the other beats.",
   "sdk_version": "3.1.1.44",
   "min_luna_version": "3.1.1",
   "engines": [
