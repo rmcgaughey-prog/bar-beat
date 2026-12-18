@@ -5,10 +5,18 @@ globalThis.AddOnLogic = {
     return {
       bar: Number.isFinite(bb?.bar) ? String(bb.bar) : '—',
       beat: Number.isFinite(bb?.beat) ? String(bb.beat) : '—',
-      state: transport.recordEnabled.value && transport.playing.value ? 'Recording' : transport.playing.value ? 'Playing' : 'Stopped',
+      state: transportState(transport),
+      playing: transport.playing.value === true,
     };
   },
 };
+
+function transportState(transport) {
+  if (transport.countingIn.value) return 'Count-in';
+  if (transport.playing.value && transport.punchedIn.value) return 'Recording';
+  if (transport.recordEnabled.value) return 'Record Ready';
+  return transport.playing.value ? 'Playing' : 'Stopped';
+}
 
 // Seven-segment numerals use local vector shapes, so no font or network is required.
 const segments = {
@@ -48,37 +56,86 @@ function drawDigits(id, value) {
 let lastPulseKey = null;
 function paintPulse(position) {
   const led = document.getElementById('beat-led');
-  const running = position.state === 'Playing' || position.state === 'Recording';
+  const countIn = position.state === 'Count-in';
   const valid = /^-?\d+$/.test(position.bar) && /^\d+$/.test(position.beat);
-  if (!running || !valid) {
+  if (!(position.playing || countIn) || !valid) {
     lastPulseKey = null;
     led.className = 'beat-led';
     led.setAttribute('aria-label', 'Visual metronome stopped');
     return;
   }
-  const key = `${position.bar}|${position.beat}`;
+  const key = `${countIn}|${position.bar}|${position.beat}`;
   if (key === lastPulseKey) return;
   lastPulseKey = key;
   const downbeat = position.beat === '1';
   led.className = 'beat-led';
   // Restart only on a new beat, not on every position push.
   void led.offsetWidth;
-  led.className = `beat-led pulse ${downbeat ? 'downbeat' : 'other-beat'}`;
-  led.setAttribute('aria-label', downbeat ? 'Downbeat: white' : `Beat ${position.beat}: red`);
+  const color = countIn ? 'count-in' : downbeat ? 'downbeat' : 'other-beat';
+  led.className = `beat-led pulse ${color}`;
+  led.setAttribute('aria-label', countIn ? 'Count-in: amber' : downbeat ? 'Downbeat: white' : `Beat ${position.beat}: red`);
 }
 const $ = (id) => document.getElementById(id);
-let luna, session, generation = 0;
+let luna, generation = 0;
+let sessionRetry;
+let disposed = false;
+let activeTransport;
 let releases = [];
 const globalReleases = [];
+const showTempoMeter = $('show-tempo-meter');
+const preferenceKey = 'showTempoMeter';
+let preferenceWrites = Promise.resolve();
+
+function renderFooter() {
+  const tempo = activeTransport?.tempo.value;
+  const meter = activeTransport?.timeSignature.value;
+  const bpm = Number.isFinite(tempo) && tempo > 0 ? `${Number(tempo.toFixed(2))} BPM` : '— BPM';
+  const signature = meter?.numerator > 0 && meter?.denominator > 0
+    ? `${meter.numerator}/${meter.denominator}`
+    : '—/—';
+  $('tempo-meter').hidden = !showTempoMeter.checked;
+  $('tempo-meter').textContent = `${bpm} · ${signature}`;
+}
+
+function bindFooterPreference() {
+  const store = (luna.storage ?? luna.preferences)?.context('com.rmcg.bar_beat');
+  const readLocal = () => {
+    try { return localStorage.getItem('com.rmcg.bar_beat.' + preferenceKey) === 'true'; }
+    catch { return false; }
+  };
+  let changed = false;
+  showTempoMeter.checked = readLocal();
+  renderFooter();
+  showTempoMeter.addEventListener('change', () => {
+    changed = true;
+    const show = showTempoMeter.checked;
+    renderFooter();
+    try { localStorage.setItem('com.rmcg.bar_beat.' + preferenceKey, String(show)); }
+    catch { /* LUNA storage is also available on supported hosts. */ }
+    if (store) {
+      preferenceWrites = preferenceWrites.then(() => store.set(preferenceKey, show)).catch(() => {});
+    }
+  });
+  if (store) {
+    void store.get(preferenceKey).then((saved) => {
+      if (disposed || changed || typeof saved !== 'boolean') return;
+      showTempoMeter.checked = saved;
+      renderFooter();
+    }).catch(() => {});
+  }
+}
+
 function clearSession() {
   releases.splice(0).forEach((off) => off());
-  session = null;
+  activeTransport = undefined;
+  renderFooter();
   paintPulse({state: 'Stopped'});
   for (const id of ['bar', 'beat']) drawDigits(id, '-');
   $('state').textContent = '';
   document.body.dataset.state = '';
 }
 async function bindSession() {
+  clearTimeout(sessionRetry);
   const ticket = ++generation;
   clearSession();
   if (luna.status.value !== 'connected') {
@@ -91,7 +148,8 @@ async function bindSession() {
   try {
     await next.ready();
     if (ticket !== generation) return;
-    session = next;
+    activeTransport = next.transport;
+    renderFooter();
     const paint = () => {
       const position = AddOnLogic.position(next.transport);
       drawDigits('bar', position.bar);
@@ -101,27 +159,38 @@ async function bindSession() {
       document.body.dataset.state = position.state.toLowerCase();
       $('status').textContent = next.name.value || 'LUNA session';
     };
-    for (const prop of [next.name, next.transport.location, next.transport.playing, next.transport.recordEnabled])
+    for (const prop of [next.name, next.transport.location, next.transport.playing, next.transport.recordEnabled, next.transport.countingIn, next.transport.punchedIn])
       releases.push(prop.onChange(paint));
+    releases.push(next.transport.tempo.onChange(renderFooter), next.transport.timeSignature.onChange(renderFooter));
     paint();
   } catch (error) {
-    if (ticket === generation) $('status').textContent = error.message;
+    if (ticket !== generation || disposed) return;
+    $('status').textContent = error instanceof Luna.RequestTimeout ? 'Waiting for session…' : error.message;
+    if (error instanceof Luna.RequestTimeout) sessionRetry = setTimeout(bindSession, 1500);
   }
 }
 async function connect() {
-  for (;;) {
+  while (!disposed) {
     try { luna = await Luna.connect(); break; }
     catch (error) {
       $('status').textContent = error instanceof Luna.NotRunning ? 'Waiting for LUNA…' : error.message;
       await new Promise((resolve) => setTimeout(resolve, 1500));
     }
   }
-  globalReleases.push(Luna.bindShortcuts(luna));
+  if (disposed) {
+    await luna?.close();
+    return;
+  }
+  bindFooterPreference();
   await luna.sessions.ready();
-  globalReleases.push(luna.sessions.focused.onChange(bindSession), luna.sessions.items.onChange(bindSession), luna.status.onChange(bindSession));
+  if (disposed) return;
+  globalReleases.push(Luna.bindShortcuts(luna));
+  globalReleases.push(luna.sessions.focused.onChange(bindSession), luna.sessions.onChange(bindSession), luna.status.onChange(bindSession));
   await bindSession();
 }
 window.addEventListener('pagehide', () => {
+  disposed = true;
+  clearTimeout(sessionRetry);
   ++generation;
   clearSession();
   globalReleases.splice(0).forEach((off) => { if (typeof off === 'function') off(); });

@@ -2,13 +2,10 @@
   "package_name": "Bar & Beat",
   "id": "com.rmcg.bar_beat",
   "title": "Bar & Beat",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "See every bar and beat at a glance. A large floating counter with a visual metronome: white on the downbeat, red on the other beats.",
-  "sdk_version": "3.1.1.44",
+  "sdk_version": "3.1.3",
   "min_luna_version": "3.1.1",
-  "engines": [
-    "luna"
-  ],
   "html": "index.html",
   "target": "window",
   "floating": true,
@@ -21,5 +18,8 @@
     "Workflow",
     "Recording",
     "Utility"
-  ]
+  ],
+  "unload_on_close": true,
+  "min_width": 320,
+  "min_height": 170
 }
