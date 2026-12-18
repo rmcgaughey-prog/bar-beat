@@ -9,11 +9,15 @@
 *{box-sizing:border-box}body{margin:0;height:100vh;padding:var(--luna-list-size-content-inset);display:flex;overflow:auto}
 .chassis{width:100%;min-width:0;min-height:130px;display:flex;flex-direction:column;border:1px solid var(--luna-list-color-border);border-radius:var(--luna-list-size-radius);background:var(--luna-list-color-list-body);overflow:hidden}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:27px;padding:6px 12px;background:var(--luna-list-color-column-header);border-bottom:1px solid var(--luna-list-color-border);color:var(--luna-list-color-text-header)}.brand{margin-right:auto}.title{display:none}.state-wrap{color:var(--luna-list-color-text-detail)}body[data-state="playing"] #state{color:var(--luna-list-color-current)}body[data-state="recording"] #state{color:#ff5149}
-.display{flex:1;min-height:0;display:flex;align-items:stretch;padding:12px;gap:12px}.number{flex:2;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}#beat{flex:1}.number svg{width:100%;height:100%;overflow:visible}.lit{fill:var(--luna-list-color-current)}
+.display{flex:1;min-height:0;display:flex;align-items:stretch;padding:12px;gap:12px}.number{flex:2;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}#beat{flex:1}.number svg{width:100%;height:100%;overflow:visible}.lit{fill:var(--counter-color,var(--luna-list-color-current))}
 .beat-led{position:relative;flex:none;width:72px;height:72px;align-self:center;border-radius:50%;background:var(--luna-list-color-search-field);border:1px solid var(--luna-list-color-border)}.beat-led:after{content:'';position:absolute;inset:3px;border-radius:50%;opacity:0}.beat-led.downbeat:after{background:#fff}.beat-led.other-beat:after{background:#ff241b}.beat-led.count-in:after{background:var(--luna-list-color-current)}
 body[data-state="count-in"] #state{color:var(--luna-list-color-current)}
 .footer-option{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .footer-option input{margin:0;accent-color:var(--luna-list-color-current)}
+.color-option{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.color-option select{font:inherit;color:var(--luna-list-color-text-row);background:var(--luna-list-color-search-field);border:1px solid var(--luna-list-color-border);border-radius:var(--luna-list-size-radius);max-width:100%;padding:2px}
+.color-option select:focus-visible{outline:2px solid var(--luna-list-color-current);outline-offset:1px}
+#color-swatch{width:9px;height:9px;border:1px solid var(--luna-list-color-border);border-radius:2px;background:var(--counter-color,var(--luna-list-color-current))}
 #tempo-meter{white-space:nowrap;font-variant-numeric:tabular-nums}
 .beat-led.pulse:after{animation:beat-flash 160ms ease-out both}@keyframes beat-flash{0%,30%{opacity:1}100%{opacity:0}}
 .labels{display:flex;gap:12px;padding:0 12px 10px;color:var(--luna-list-color-text-header);text-align:center}.labels span:first-child{flex:2;min-width:0}.labels span:nth-child(2){width:72px;flex:none}.labels span:last-child{flex:1;min-width:0}
@@ -30,7 +34,16 @@ footer{display:flex;flex-wrap:wrap;gap:6px 12px;padding:6px 12px;border-top:1px 
 <div class="number" id="bar" role="img" aria-label="Unavailable"></div><span id="beat-led" class="beat-led" role="img" aria-label="Visual metronome stopped" title="Amber during count-in, white on beat 1, red on other beats"></span><div class="number" id="beat" role="img" aria-label="Unavailable"></div>
 </main>
 <div class="labels"><span>BAR</span><span>PULSE</span><span>BEAT</span></div>
-<footer><span id="status" role="status">Connecting to LUNA…</span><span id="tempo-meter" hidden></span><label class="footer-option"><input id="show-tempo-meter" type="checkbox">BPM / Meter</label><span class="serial">0.4.0</span></footer>
+<footer><span id="status" role="status">Connecting to LUNA…</span><span id="tempo-meter" hidden></span><label class="footer-option"><input id="show-tempo-meter" type="checkbox">BPM / Meter</label><label class="color-option"><span id="color-swatch" aria-hidden="true"></span><span>Color</span><select id="counter-color" aria-label="Counter color" disabled>
+<option value="amber">Amber</option>
+<option value="red">Red</option>
+<option value="green">Green</option>
+<option value="cyan">Cyan</option>
+<option value="blue">Blue</option>
+<option value="violet">Violet</option>
+<option value="pink">Pink</option>
+<option value="white">White</option>
+</select></label><span class="serial">0.4.1</span></footer>
 </section>
 <script src="vendor/luna.global.js"></script><script src="main.js"></script>
 </body></html>

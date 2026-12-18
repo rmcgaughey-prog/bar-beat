@@ -83,7 +83,17 @@ let activeTransport;
 let releases = [];
 const globalReleases = [];
 const showTempoMeter = $('show-tempo-meter');
-const preferenceKey = 'showTempoMeter';
+const counterColor = $('counter-color');
+const counterPalette = Object.freeze({
+  amber: 'var(--luna-list-color-current)',
+  red: '#ff5149',
+  green: '#58e878',
+  cyan: '#42e6f5',
+  blue: '#62a2ff',
+  violet: '#b49aff',
+  pink: '#ff77bd',
+  white: '#f0f5f8',
+});
 let preferenceWrites = Promise.resolve();
 
 function renderFooter() {
@@ -97,32 +107,53 @@ function renderFooter() {
   $('tempo-meter').textContent = `${bpm} · ${signature}`;
 }
 
-function bindFooterPreference() {
+function bindPreference(control, key, fallback, validate, read, apply) {
   const store = (luna.storage ?? luna.preferences)?.context('com.rmcg.bar_beat');
-  const readLocal = () => {
-    try { return localStorage.getItem('com.rmcg.bar_beat.' + preferenceKey) === 'true'; }
-    catch { return false; }
-  };
+  const localKey = 'com.rmcg.bar_beat.' + key;
   let changed = false;
-  showTempoMeter.checked = readLocal();
-  renderFooter();
-  showTempoMeter.addEventListener('change', () => {
+  let local = fallback;
+  try {
+    const saved = JSON.parse(localStorage.getItem(localKey));
+    if (validate(saved)) local = saved;
+  } catch { /* Storage can be unavailable in some hosts. */ }
+  apply(local);
+  control.disabled = false;
+  control.addEventListener('change', () => {
+    const value = read();
+    if (!validate(value)) return;
     changed = true;
-    const show = showTempoMeter.checked;
-    renderFooter();
-    try { localStorage.setItem('com.rmcg.bar_beat.' + preferenceKey, String(show)); }
+    apply(value);
+    try { localStorage.setItem(localKey, JSON.stringify(value)); }
     catch { /* LUNA storage is also available on supported hosts. */ }
     if (store) {
-      preferenceWrites = preferenceWrites.then(() => store.set(preferenceKey, show)).catch(() => {});
+      preferenceWrites = preferenceWrites.then(() => store.set(key, value)).catch(() => {});
     }
   });
   if (store) {
-    void store.get(preferenceKey).then((saved) => {
-      if (disposed || changed || typeof saved !== 'boolean') return;
-      showTempoMeter.checked = saved;
-      renderFooter();
+    void store.get(key).then((saved) => {
+      if (disposed || changed || !validate(saved)) return;
+      apply(saved);
+      try { localStorage.setItem(localKey, JSON.stringify(saved)); }
+      catch { /* The host has retained the preference. */ }
     }).catch(() => {});
   }
+}
+
+function bindFooterPreference() {
+  bindPreference(showTempoMeter, 'showTempoMeter', false,
+    (value) => typeof value === 'boolean',
+    () => showTempoMeter.checked,
+    (value) => {
+      showTempoMeter.checked = value;
+      renderFooter();
+    });
+  bindPreference(counterColor, 'counterColor', 'amber',
+    (value) => typeof value === 'string' && Object.prototype.hasOwnProperty.call(counterPalette, value),
+    () => counterColor.value,
+    (value) => {
+      counterColor.value = value;
+      document.documentElement.style.setProperty('--counter-color', counterPalette[value]);
+    });
 }
 
 function clearSession() {
