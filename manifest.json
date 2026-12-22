@@ -2,9 +2,9 @@
   "package_name": "Bar & Beat",
   "id": "com.rmcg.bar_beat",
   "title": "Bar & Beat",
-  "version": "0.4.1",
-  "description": "Easily see Bar & Beat from across the room with a resizable floating window. Bar & Beat is a visual metronome with user selectable colors.",
-  "sdk_version": "3.1.3",
+  "version": "0.5.0",
+  "description": "Easily see Bar & Beat from across the room with a resizable floating window or remotely on your paired iOS device. Bar & Beat is a visual metronome with user selectable colors.",
+  "sdk_version": "3.1.4",
   "min_luna_version": "3.1.1",
   "html": "index.html",
   "target": "window",
@@ -21,5 +21,9 @@
   ],
   "unload_on_close": true,
   "min_width": 320,
-  "min_height": 170
+  "min_height": 170,
+  "targets": [
+    "window",
+    "remote"
+  ]
 }

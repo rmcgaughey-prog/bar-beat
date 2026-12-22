@@ -76,6 +76,8 @@ function paintPulse(position) {
   led.setAttribute('aria-label', countIn ? 'Count-in: amber' : downbeat ? 'Downbeat: white' : `Beat ${position.beat}: red`);
 }
 const $ = (id) => document.getElementById(id);
+const remoteDevice = Luna.addOnTarget() === 'remote';
+document.body.classList.toggle('remote', remoteDevice);
 let luna, generation = 0;
 let sessionRetry;
 let disposed = false;
@@ -108,7 +110,9 @@ function renderFooter() {
 }
 
 function bindPreference(control, key, fallback, validate, read, apply) {
-  const store = (luna.storage ?? luna.preferences)?.context('com.rmcg.bar_beat');
+  // Remote browsers have their own local display preferences. They never write
+  // the desktop preference store or invoke transport shortcuts.
+  const store = remoteDevice ? undefined : (luna.storage ?? luna.preferences)?.context('com.rmcg.bar_beat');
   const localKey = 'com.rmcg.bar_beat.' + key;
   let changed = false;
   let local = fallback;
@@ -215,7 +219,7 @@ async function connect() {
   bindFooterPreference();
   await luna.sessions.ready();
   if (disposed) return;
-  globalReleases.push(Luna.bindShortcuts(luna));
+  if (!remoteDevice) globalReleases.push(Luna.bindShortcuts(luna));
   globalReleases.push(luna.sessions.focused.onChange(bindSession), luna.sessions.onChange(bindSession), luna.status.onChange(bindSession));
   await bindSession();
 }
