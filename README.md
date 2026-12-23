@@ -1,6 +1,6 @@
 # Bar & Beat
 
-Resizable Bar & Beat window in LUNA or viewed remotely on your paired iOS device. Bar & Beat is a visual metronome with user selectable colors.
+Resizable Bar & Beat window in LUNA or viewed remotely on your paired phone or tablet. Bar & Beat is a visual metronome with user selectable colors.
 
 ## Install
 
@@ -10,14 +10,14 @@ Resizable Bar & Beat window in LUNA or viewed remotely on your paired iOS device
 
 The desktop window is resizable. Remote viewing requires LUNA 3.1.4 or later with Open on Device.
 
-## Open on an iPhone or iPad
+## Open on your phone or tablet
 
 1. Connect your device and the LUNA computer to the same trusted local network.
 2. In LUNA choose **Add Ons > Open on Device** (or the phone icon next to Bar & Beat in the Add Ons browser).
 3. Scan LUNA's QR code or open the supplied link in the device browser.
 4. Enter the four-digit code shown on the device into LUNA's pairing prompt, then open Bar & Beat.
 
-Hold your device upright for a stacked counter, or turn it sideways for the horizontal counter. Each remote browser remembers its own numeral color and BPM / Meter preferences. To remove a paired device, use **Settings > Add Ons > Devices**.
+Tested on iPhone and iPad. Android devices have not been physically tested. Hold your device upright for a stacked counter, or turn it sideways for the horizontal counter. Each remote browser remembers its own numeral color and BPM / Meter preferences. To remove a paired device, use **Settings > Add Ons > Devices**.
 
 If the page cannot connect, verify both devices can communicate on the local network. Guest and hotel Wi-Fi may block communication between devices. Try a trusted private network or personal hotspot, and open a fresh pairing link after changing networks.
 
