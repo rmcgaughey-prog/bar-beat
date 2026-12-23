@@ -1,6 +1,6 @@
 # Bar & Beat
 
-Easily see Bar & Beat from across the room with a resizable floating window or remotely on your paired iOS device. Bar & Beat is a visual metronome with user selectable colors.
+Easily see Bar & Beat from across the room with a resizable window or remotely on your paired iOS device. Bar & Beat is a visual metronome with user selectable colors.
 
 ## Install
 
