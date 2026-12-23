@@ -2,7 +2,7 @@
   "package_name": "Bar & Beat",
   "id": "com.rmcg.bar_beat",
   "title": "Bar & Beat",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "Resizable Bar & Beat window in LUNA or viewed remotely on your paired phone or tablet. Bar & Beat is a visual metronome with user selectable colors.",
   "sdk_version": "3.1.4",
   "min_luna_version": "3.1.1",
